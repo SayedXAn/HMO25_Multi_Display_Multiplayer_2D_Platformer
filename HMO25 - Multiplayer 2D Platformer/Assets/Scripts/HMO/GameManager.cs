@@ -8,9 +8,6 @@ using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    private const string url = "https://rfid-scan.wskoly.xyz/api/game/score";
-    public TMP_Text statusText;
-    private int gameID = 4;
 
     public GameObject[] gameWinPanel;
     public TMP_Text[] gameWinText;
@@ -51,40 +48,23 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void GameWin(uint id)
+    public void GameWin(int id)
     {
         AS.clip = sfx[2];
         AS.Play();
         gameOn = false;
-        int w = int.Parse(id.ToString());
-        Debug.Log("wwww: " + w);
-        for(int i = 0; i < scores.Length; i++)
+
+        if(scores[0] > scores[1])
         {
-            if(i == w)
-            {
-                scores[i] = 15;
-                scoreTexts[i].text = "Score: 150";
-            }
-            else
-            {
-                scores[i] = scores[i]/10;
-                if(scores[i] < 2)
-                {
-                    scores[i] = 2;
-                }
-            }
-            gameWinPanel[i].gameObject.SetActive(true);
-            
-            gameWinText[i].text = "Player " + (w+1) + " wins";
+            gameWinPanel[0].gameObject.SetActive(true);
+            gameWinText[0].text = "Black" + " wins";
+        }
+        if (scores[1] > scores[0])
+        {
+            gameWinPanel[1].gameObject.SetActive(true);
+            gameWinText[1].text = "White" + " wins";
         }
 
-        //for(int i = 0; i < gameWinPanel.Length; i++)
-        //{
-        //    gameWinPanel[i].gameObject.SetActive(true);
-        //    gameWinText[i].text = "Player " + id + " wins";
-        //}
-
-        //SendScore();
     }
 
     public void CheckWhoIsWinnerWhenTimeOver()
@@ -95,75 +75,18 @@ public class GameManager : MonoBehaviour
         for (int i = 0; i < scores.Length; i++)
         {
             gameWinPanel[i].gameObject.SetActive(true);
-            gameWinText[i].text = "Time's up!\nYour score: " + scores[i];
-            scores[i] = scores[i]/10;
-            if (scores[i] < 2)
-            {
-                scores[i] = 2;
-            }
+            gameWinText[i].text = "Time's up!\nYour score: " + scores[i];           
         }
-        //SendScore();
     }
 
-    //public void SendScore()
-    //{
-    //    for(int i = 0; i < rfids.Length; i++)
-    //    {
-    //        if(rfids[i].Length == 10)
-    //        {
-    //            StartCoroutine(PostScore((rfids[i]), gameID, scores[i]));
-    //        }
-    //    }
-    //}
+    
 
-    //IEnumerator PostScore(string rfid, int gID, int score)
-    //{
-    //    var gameID = gID + 1;
-    //    // Build JSON manually
-
-    //    string jsonBody = $"{{\"rfid\": \"{rfid}\", \"scores\": {{\"{gameID}\": {score}}}}}";
-
-    //    Debug.Log("Sending: " + jsonBody);
-    //    statusText.text = "Posting score...";
-
-    //    UnityWebRequest request = new UnityWebRequest(url, "POST");
-    //    byte[] jsonToSend = Encoding.UTF8.GetBytes(jsonBody);
-    //    request.uploadHandler = new UploadHandlerRaw(jsonToSend);
-    //    request.downloadHandler = new DownloadHandlerBuffer();
-
-    //    request.SetRequestHeader("Content-Type", "application/json");
-    //    //request.SetRequestHeader("x-token", token);
-
-    //    yield return request.SendWebRequest();
-
-    //    if (request.result == UnityWebRequest.Result.Success)
-    //    {
-    //        Debug.Log("POST Success: " + request.downloadHandler.text);
-    //        statusText.text = "Score updated successfully!";
-    //        statusText.color = Color.green;
-    //        // Parse JSON response
-    //        UpdateScoreResponse response = JsonUtility.FromJson<UpdateScoreResponse>(request.downloadHandler.text);
-    //        //scoreText.text = $"Your total score: {response.total_points}";
-    //    }
-    //    else
-    //    {
-    //        Debug.LogError("POST Failed: " + request.error + "\nResponse: " + request.downloadHandler.text);
-
-    //        statusText.text = "Failed to update score!";
-    //        statusText.color = Color.red;
-    //    }
-
-    //    // Optional: fade out after 3 seconds
-    //    yield return new WaitForSeconds(3);
-    //    statusText.text = "";
-    //}
-
-    public void OrbHitScoreCount(uint id)
+    public void OrbHitScoreCount(int id)
     {
         //Debug.Log("Ami player "+ id + " ami paisi 10");
         //amiDebugText.text = "Ami player " + id + " ami paisi 10";
-        scores[id - 1] += 10;
-        scoreTexts[id - 1].text = "Score: " + scores[id-1].ToString();
+        scores[id] += 10;
+        scoreTexts[id].text = "Score: " + scores[id].ToString();
         AS.clip = sfx[0];
         AS.Play();
     }
@@ -171,14 +94,6 @@ public class GameManager : MonoBehaviour
     public void StartGameButton()
     {
         int playerCount = 2;
-        //for(int i = 0; i < rfid_inputFields.Length; i++)
-        //{
-        //    if (rfid_inputFields[i].text.Length == 10)
-        //    {
-        //        rfids[i] = rfid_inputFields[i].text;
-        //        playerCount++;
-        //    }
-        //}
         if(playerCount > 0)
         {
             gameOn = true;
@@ -191,19 +106,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    //public void CheckRFID(int id)
-    //{
-    //    if (rfid_inputFields[id].text.Length == 10 && id != 3)
-    //    {
-    //        //rfid_inputFields[id+1].ActivateInputField();
-    //        StartCoroutine(ActivateIF(id + 1));
-    //    }
-    //}
-    //IEnumerator ActivateIF(int id)
-    //{
-    //    yield return new WaitForSeconds(0.1f);
-    //    rfid_inputFields[id].ActivateInputField();
-    //}
     public bool IsGameOn()
     {
         return gameOn;

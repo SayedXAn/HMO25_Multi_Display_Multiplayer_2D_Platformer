@@ -14,7 +14,7 @@ namespace Platformer.Mechanics
         public AudioClip jumpAudio;
         public AudioClip respawnAudio;
         public AudioClip ouchAudio;
-        public uint id;
+        public int id = 0;
 
         private float maxSpeed = 6;
         private float jumpTakeOffSpeed = 9;
@@ -46,18 +46,11 @@ namespace Platformer.Mechanics
 
         public TMP_Text idText;
 
+        public PlayerDeviceAssigner PDA;
+
         void Awake()
         {
-            id = gameObject.GetComponent<PlayerInput>().user.id; //Eikhane problem
-            //Debug.Log("id is " + id);
-            if(id % 4 == 0)
-            {
-                id = 4;
-            }
-            else
-            {
-                id = id % 4;
-            }
+
             idText.text = id.ToString();
             //Debug.Log("ekhon koto? " + id);
             audioSource = GetComponent<AudioSource>();
@@ -233,7 +226,7 @@ namespace Platformer.Mechanics
 
         public void ReachedGameWin()
         {
-            mngr.GameWin(id - 1);
+            mngr.GameWin(id);
         }
 
 
