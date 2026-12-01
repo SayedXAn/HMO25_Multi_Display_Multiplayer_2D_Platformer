@@ -23,9 +23,11 @@ public class GameManager : MonoBehaviour
     public int timerCount = 120;
     public TMP_Text[] timerTexts;
     //public TMP_Text amiDebugText;
+    public PlayerDeviceAssigner PDA;
     void Start()
     {
-        if(hasRestarted)
+
+        if (hasRestarted)
         {
             StartGameButton();
         }
@@ -45,6 +47,10 @@ public class GameManager : MonoBehaviour
         if (Keyboard.current.spaceKey.wasPressedThisFrame && !gameOn)
         {
             StartGameButton();
+        }
+        if(Keyboard.current.pKey.wasPressedThisFrame)
+        {
+            PDA.SwapControllers();
         }
     }
 
@@ -112,7 +118,7 @@ public class GameManager : MonoBehaviour
     }
     public void RestartScene()
     {
-        hasRestarted = true;
+        hasRestarted = true;        
         SceneManager.LoadScene("Cox Carnival");
     }
     public void StartCountDown()
@@ -144,6 +150,8 @@ public class GameManager : MonoBehaviour
             CheckWhoIsWinnerWhenTimeOver();
         }
     }
+
+    
 }
 
 [System.Serializable]
