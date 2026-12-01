@@ -19,6 +19,7 @@ public class PlayerSpwanScript : MonoBehaviour
     //}
     public void OnPlayerJoined(PlayerInput playerInput)
     {
+        Debug.Log("Player Joined: " + playerInput.playerIndex);
         playerInput.transform.position = SpawnPoints[m_playerCount].transform.position;
         if(m_playerCount == 0)
         {

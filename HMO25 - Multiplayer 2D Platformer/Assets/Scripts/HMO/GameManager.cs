@@ -17,26 +17,21 @@ public class GameManager : MonoBehaviour
     public int[] scores = { 0, 0, 0, 0};
     public TMP_Text[] scoreTexts;
     private bool gameOn = false;
+    private static bool hasRestarted = false;
     public AudioSource AS;
     public AudioClip[] sfx; //0-point 1-death 2-win
-    public TMP_InputField[] rfid_inputFields;
-    private string[] rfids = { "", "", "", ""};
+    //public TMP_InputField[] rfid_inputFields;
+    //private string[] rfids = { "", "", "", ""};
     public GameObject rfidPanel;
     public int timerCount = 120;
     public TMP_Text[] timerTexts;
     //public TMP_Text amiDebugText;
     void Start()
     {
-        //if (Display.displays.Length > 1)
-        //{
-        //    // Activate all secondary displays
-        //    for (int i = 1; i < Display.displays.Length; i++)
-        //    {
-        //        Display.displays[i].Activate();
-        //    }
-        //}
-        rfidPanel.SetActive(true);
-        rfid_inputFields[0].ActivateInputField();
+        if(hasRestarted)
+        {
+            StartGameButton();
+        }
     }
 
     // Update is called once per frame
@@ -48,7 +43,11 @@ public class GameManager : MonoBehaviour
         }
         if(Keyboard.current.rKey.wasPressedThisFrame)
         {
-            SceneManager.LoadScene("HMO_Updated");
+            RestartScene();
+        }
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && !gameOn)
+        {
+            StartGameButton();
         }
     }
 
@@ -85,7 +84,7 @@ public class GameManager : MonoBehaviour
         //    gameWinText[i].text = "Player " + id + " wins";
         //}
 
-        SendScore();
+        //SendScore();
     }
 
     public void CheckWhoIsWinnerWhenTimeOver()
@@ -103,61 +102,61 @@ public class GameManager : MonoBehaviour
                 scores[i] = 2;
             }
         }
-        SendScore();
+        //SendScore();
     }
 
-    public void SendScore()
-    {
-        for(int i = 0; i < rfids.Length; i++)
-        {
-            if(rfids[i].Length == 10)
-            {
-                StartCoroutine(PostScore((rfids[i]), gameID, scores[i]));
-            }
-        }
-    }
+    //public void SendScore()
+    //{
+    //    for(int i = 0; i < rfids.Length; i++)
+    //    {
+    //        if(rfids[i].Length == 10)
+    //        {
+    //            StartCoroutine(PostScore((rfids[i]), gameID, scores[i]));
+    //        }
+    //    }
+    //}
 
-    IEnumerator PostScore(string rfid, int gID, int score)
-    {
-        var gameID = gID + 1;
-        // Build JSON manually
+    //IEnumerator PostScore(string rfid, int gID, int score)
+    //{
+    //    var gameID = gID + 1;
+    //    // Build JSON manually
 
-        string jsonBody = $"{{\"rfid\": \"{rfid}\", \"scores\": {{\"{gameID}\": {score}}}}}";
+    //    string jsonBody = $"{{\"rfid\": \"{rfid}\", \"scores\": {{\"{gameID}\": {score}}}}}";
 
-        Debug.Log("Sending: " + jsonBody);
-        statusText.text = "Posting score...";
+    //    Debug.Log("Sending: " + jsonBody);
+    //    statusText.text = "Posting score...";
 
-        UnityWebRequest request = new UnityWebRequest(url, "POST");
-        byte[] jsonToSend = Encoding.UTF8.GetBytes(jsonBody);
-        request.uploadHandler = new UploadHandlerRaw(jsonToSend);
-        request.downloadHandler = new DownloadHandlerBuffer();
+    //    UnityWebRequest request = new UnityWebRequest(url, "POST");
+    //    byte[] jsonToSend = Encoding.UTF8.GetBytes(jsonBody);
+    //    request.uploadHandler = new UploadHandlerRaw(jsonToSend);
+    //    request.downloadHandler = new DownloadHandlerBuffer();
 
-        request.SetRequestHeader("Content-Type", "application/json");
-        //request.SetRequestHeader("x-token", token);
+    //    request.SetRequestHeader("Content-Type", "application/json");
+    //    //request.SetRequestHeader("x-token", token);
 
-        yield return request.SendWebRequest();
+    //    yield return request.SendWebRequest();
 
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            Debug.Log("POST Success: " + request.downloadHandler.text);
-            statusText.text = "Score updated successfully!";
-            statusText.color = Color.green;
-            // Parse JSON response
-            UpdateScoreResponse response = JsonUtility.FromJson<UpdateScoreResponse>(request.downloadHandler.text);
-            //scoreText.text = $"Your total score: {response.total_points}";
-        }
-        else
-        {
-            Debug.LogError("POST Failed: " + request.error + "\nResponse: " + request.downloadHandler.text);
+    //    if (request.result == UnityWebRequest.Result.Success)
+    //    {
+    //        Debug.Log("POST Success: " + request.downloadHandler.text);
+    //        statusText.text = "Score updated successfully!";
+    //        statusText.color = Color.green;
+    //        // Parse JSON response
+    //        UpdateScoreResponse response = JsonUtility.FromJson<UpdateScoreResponse>(request.downloadHandler.text);
+    //        //scoreText.text = $"Your total score: {response.total_points}";
+    //    }
+    //    else
+    //    {
+    //        Debug.LogError("POST Failed: " + request.error + "\nResponse: " + request.downloadHandler.text);
 
-            statusText.text = "Failed to update score!";
-            statusText.color = Color.red;
-        }
+    //        statusText.text = "Failed to update score!";
+    //        statusText.color = Color.red;
+    //    }
 
-        // Optional: fade out after 3 seconds
-        yield return new WaitForSeconds(3);
-        statusText.text = "";
-    }
+    //    // Optional: fade out after 3 seconds
+    //    yield return new WaitForSeconds(3);
+    //    statusText.text = "";
+    //}
 
     public void OrbHitScoreCount(uint id)
     {
@@ -171,15 +170,15 @@ public class GameManager : MonoBehaviour
 
     public void StartGameButton()
     {
-        int playerCount = 0;
-        for(int i = 0; i < rfid_inputFields.Length; i++)
-        {
-            if (rfid_inputFields[i].text.Length == 10)
-            {
-                rfids[i] = rfid_inputFields[i].text;
-                playerCount++;
-            }
-        }
+        int playerCount = 2;
+        //for(int i = 0; i < rfid_inputFields.Length; i++)
+        //{
+        //    if (rfid_inputFields[i].text.Length == 10)
+        //    {
+        //        rfids[i] = rfid_inputFields[i].text;
+        //        playerCount++;
+        //    }
+        //}
         if(playerCount > 0)
         {
             gameOn = true;
@@ -192,26 +191,27 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void CheckRFID(int id)
-    {
-        if (rfid_inputFields[id].text.Length == 10 && id != 3)
-        {
-            //rfid_inputFields[id+1].ActivateInputField();
-            StartCoroutine(ActivateIF(id + 1));
-        }
-    }
-    IEnumerator ActivateIF(int id)
-    {
-        yield return new WaitForSeconds(0.1f);
-        rfid_inputFields[id].ActivateInputField();
-    }
+    //public void CheckRFID(int id)
+    //{
+    //    if (rfid_inputFields[id].text.Length == 10 && id != 3)
+    //    {
+    //        //rfid_inputFields[id+1].ActivateInputField();
+    //        StartCoroutine(ActivateIF(id + 1));
+    //    }
+    //}
+    //IEnumerator ActivateIF(int id)
+    //{
+    //    yield return new WaitForSeconds(0.1f);
+    //    rfid_inputFields[id].ActivateInputField();
+    //}
     public bool IsGameOn()
     {
         return gameOn;
     }
     public void RestartScene()
     {
-        SceneManager.LoadScene("HMO_Updated");
+        hasRestarted = true;
+        SceneManager.LoadScene("Cox Carnival");
     }
     public void StartCountDown()
     {
